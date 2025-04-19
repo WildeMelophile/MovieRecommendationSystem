@@ -1,0 +1,74 @@
+Advanced Movie Recommendation System
+Technology Stack: Python, Flask, Pandas, Scikit-learn, Surprise, HTML/CSS
+Type: Full-stack Web Application
+Category: Machine Learning + Web Development + Recommendation Systems
+
+🧠 Project Description
+The Advanced Movie Recommendation System is an intelligent web application that suggests movies to users using a combination of multiple machine learning techniques. It provides recommendations through content-based filtering, collaborative filtering, and social-based filtering by utilizing user preferences, movie metadata, and user connections (friends). The system dynamically adapts its recommendations based on user interactions and allows for friend-based suggestions for an enhanced user experience.
+
+✅ Key Features
+
+Feature Description
+🔍 Content-Based Filtering Recommends movies to new users using movie metadata (genre, cast, etc.).
+👤 Collaborative Filtering Suggests movies based on the user's rating history using SVD (Matrix Factorization).
+👥 Friend-Based Recommendations Suggests movies liked by a user’s friends but not yet watched by the user.
+🧾 Dynamic Hybrid Recommendation Combines all three techniques for personalized suggestions.
+🌐 Flask Web Interface Users can access recommendations through a clean, easy-to-use web UI.
+📄 Ratings Dataset Integration Uses historical user ratings to generate personalized predictions.
+🔐 User Identification via User ID Simulates user login using ID-based identification for testing.
+Machine Learning Techniques Used
+
+Content-Based Filtering
+Uses TF-IDF Vectorizer on genres, overview, cast, crew.
+Computes cosine similarity between movie vectors.
+
+Useful for new users with no interaction history.
+
+Collaborative Filtering
+Uses Surprise SVD (Singular Value Decomposition) model.
+Trained on user_id, movie_id, and rating from ratings.csv.
+
+Recommends movies based on similar users’ preferences.
+
+Activated after a user has rated some movies.
+
+Social-Based Recommendation
+Parses friends list from users.csv (friends as list of user IDs).
+Aggregates the ratings of a user’s friends.
+
+Recommends movies highly rated by friends but not yet watched by the user.
+
+User Flow
+New User (Cold Start):
+
+Selects a favorite movie by title
+
+Receives recommendations via content-based filtering
+
+Registered User with Rating History:
+
+Enters their user ID
+
+Receives personalized collaborative recommendations
+
+Social Recommendation:
+
+Based on user_id, system reads friends list
+
+Suggests movies liked by friends but not watched by the user
+
+🧪 Evaluation
+
+Metric Description
+Offline Evaluation Uses RMSE or MAE from Surprise SVD for rating prediction accuracy
+Precision@K How many of the top-K recommendations are actually relevant
+Coverage Fraction of items that can be recommended
+💡 Optional Enhancements
+
+Feature Implementation Tip
+User Authentication Use Flask-Login, SQLite for user accounts
+Dynamic Rating Allow users to rate movies on the UI
+Real-Time Friend Additions Store friendships dynamically using a DB
+Watch History Store in a DB, update recommendations accordingly
+Deployment
+
