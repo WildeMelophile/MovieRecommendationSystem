@@ -150,8 +150,11 @@
                                 {% endif %}
                                 <div class="card-body p-2">
                                     <h6 class="card-title movie-title">{{ movie.title }}</h6>
-                                    <div class="text-warning">
-                                        <i class="bi bi-star-fill"></i> {{ movie.vote_average|round(1) }}
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div class="text-warning">
+                                            <i class="bi bi-star-fill"></i> {{ movie.vote_average|round(1) }}
+                                        </div>
+                                        <small class="text-muted">{{ movie.release_year }}</small>
                                     </div>
                                 </div>
                                 <div class="card-footer p-2">

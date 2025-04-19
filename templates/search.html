@@ -43,7 +43,7 @@
                         <div class="rating">
                             <i class="bi bi-star-fill"></i> {{ movie.vote_average|round(1) }}
                         </div>
-                        <small class="text-muted">{{ movie.release_date[:4] if movie.release_date else 'N/A' }}</small>
+                        <small class="text-muted">{{ movie.release_year }}</small>
                     </div>
                     <div class="genre-tags">
                         {% if movie.genres_list %}

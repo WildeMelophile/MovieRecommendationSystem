@@ -276,12 +276,25 @@ def search():
                 if genre_matches:
                     results = pd.DataFrame(genre_matches)
                     flash(f"No movies found with title '{query}', showing movies in the '{query}' genre instead.", "info")
+            
+            # Process results to format dates
+            if not results.empty:
+                results_list = []
+                for _, movie in results.iterrows():
+                    movie_dict = movie.to_dict()
+                    # Convert Timestamp to year string if exists
+                    if pd.notna(movie_dict.get('release_date')):
+                        movie_dict['release_year'] = str(movie_dict['release_date'].year)
+                    else:
+                        movie_dict['release_year'] = 'N/A'
+                    results_list.append(movie_dict)
+                return render_template('search.html', form=form, query=query, results=results_list)
                 
         except Exception as e:
             logging.error(f"Search error: {str(e)}")
             flash("An error occurred while searching. Please try again.", "danger")
     
-    return render_template('search.html', form=form, query=query, results=results.to_dict('records'))
+    return render_template('search.html', form=form, query=query, results=[])
 
 @app.route('/movie/<int:movie_id>', methods=['GET', 'POST'])
 def movie_details(movie_id):
@@ -403,7 +416,18 @@ def user_profile(user_id):
     if current_user.is_authenticated and current_user.id == user_id:
         friend_movie_ids = social_recommender.recommend(user_id, n=6)
         if friend_movie_ids:
-            friend_recommendations = movies_df[movies_df['id'].isin(friend_movie_ids)].to_dict('records')
+            # Get movies recommended by friends
+            friend_movies = movies_df[movies_df['id'].isin(friend_movie_ids)]
+            
+            # Process movies with formatted dates
+            for _, movie in friend_movies.iterrows():
+                movie_dict = movie.to_dict()
+                # Format the release date
+                if pd.notna(movie_dict.get('release_date')):
+                    movie_dict['release_year'] = str(movie_dict['release_date'].year)
+                else:
+                    movie_dict['release_year'] = 'N/A'
+                friend_recommendations.append(movie_dict)
     
     return render_template('user_profile.html', 
                           user=user,
@@ -420,21 +444,36 @@ def recommendations():
     
     recommended_movies = []
     
+    # Process recommendations with properly formatted dates
+    def process_movie_list(movie_list):
+        processed_list = []
+        for movie_dict in movie_list:
+            # Convert Timestamp to year string if exists
+            if pd.notna(movie_dict.get('release_date')):
+                movie_dict['release_year'] = str(movie_dict['release_date'].year)
+            else:
+                movie_dict['release_year'] = 'N/A'
+            processed_list.append(movie_dict)
+        return processed_list
+    
     # Generate recommendations based on type
     if recommendation_type == 'content' and movie_id:
         recommended_ids = content_recommender.recommend(movie_id, n=12)
-        recommended_movies = movies_df[movies_df['id'].isin(recommended_ids)].to_dict('records')
+        raw_movies = movies_df[movies_df['id'].isin(recommended_ids)].to_dict('records')
+        recommended_movies = process_movie_list(raw_movies)
     elif recommendation_type == 'collaborative':
         if user_id in ratings_df['user_id'].values:
             recommended_ids = collaborative_recommender.recommend(user_id, n=12)
-            recommended_movies = movies_df[movies_df['id'].isin(recommended_ids)].to_dict('records')
+            raw_movies = movies_df[movies_df['id'].isin(recommended_ids)].to_dict('records')
+            recommended_movies = process_movie_list(raw_movies)
         else:
             flash("No rating history found. Please rate some movies first.", "warning")
     elif recommendation_type == 'social':
         if user_id in users_df['user_id'].values:
             recommended_ids = social_recommender.recommend(user_id, n=12)
             if recommended_ids:
-                recommended_movies = movies_df[movies_df['id'].isin(recommended_ids)].to_dict('records')
+                raw_movies = movies_df[movies_df['id'].isin(recommended_ids)].to_dict('records')
+                recommended_movies = process_movie_list(raw_movies)
             else:
                 flash("No recommendations from friends. Your friends haven't rated any movies you haven't seen.", "info")
         else:
@@ -443,7 +482,8 @@ def recommendations():
         if user_id in users_df['user_id'].values:
             # Use the movie_id if provided, otherwise pass None
             recommended_ids = hybrid_recommender.recommend(user_id, movie_id if movie_id else None, n=12)
-            recommended_movies = movies_df[movies_df['id'].isin(recommended_ids)].to_dict('records')
+            raw_movies = movies_df[movies_df['id'].isin(recommended_ids)].to_dict('records')
+            recommended_movies = process_movie_list(raw_movies)
         else:
             flash("User profile data not found.", "danger")
     
@@ -452,11 +492,25 @@ def recommendations():
     if movie_id:
         movie_rows = movies_df[movies_df['id'] == movie_id]
         if not movie_rows.empty:
-            movie = movie_rows.iloc[0].to_dict()
+            movie_dict = movie_rows.iloc[0].to_dict()
+            # Format the release date for this movie too
+            if pd.notna(movie_dict.get('release_date')):
+                movie_dict['release_year'] = str(movie_dict['release_date'].year)
+            else:
+                movie_dict['release_year'] = 'N/A'
+            movie = movie_dict
+    
+    # Get popular movies for content recommendations
+    popular_movies = None
+    if recommendation_type == 'content' and not movie:
+        popular_movies_df = movies_df.sort_values('popularity', ascending=False).head(6)
+        popular_raw = popular_movies_df.to_dict('records')
+        popular_movies = process_movie_list(popular_raw)
     
     return render_template('recommendation.html', 
                           recommended_movies=recommended_movies,
                           movie=movie,
+                          popular_movies=popular_movies,
                           recommendation_type=recommendation_type)
 
 @app.route('/add_friend/<int:friend_id>', methods=['POST'])
