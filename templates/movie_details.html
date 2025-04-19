@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}{{ movie.title }} - Movie Recommender{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Movie Details Section -->
+    <div class="row">
+        <!-- Movie Poster Column -->
+        <div class="col-md-4 mb-4">
+            {% if movie.poster_path %}
+            <img src="https://image.tmdb.org/t/p/w500{{ movie.poster_path }}" class="img-fluid rounded movie-detail-poster" alt="{{ movie.title }}">
+            {% else %}
+            <div class="movie-detail-poster bg-secondary d-flex align-items-center justify-content-center rounded">
+                <i class="bi bi-film" style="font-size: 5rem;"></i>
+            </div>
+            {% endif %}
+            
+            <!-- User Rating Section (if logged in) -->
+            {% if current_user.is_authenticated %}
+            <div class="card mt-3">
+                <div class="card-header bg-primary bg-opacity-75">
+                    <h5 class="mb-0">Rate This Movie</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('movie_details', movie_id=movie.id) }}">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="rating-stars text-center mb-3">
+                            <div class="d-flex justify-content-around">
+                                {% for i in range(1, 11) %}
+                                <i class="bi star" data-rating="{{ i/2 }}"></i>
+                                {% endfor %}
+                            </div>
+                            {{ form.rating(type="hidden") }}
+                        </div>
+                        
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                        
+                        {% if user_rating %}
+                        <div class="text-center mt-2">
+                            <p class="text-muted mb-0">Your current rating: <span class="text-warning">{{ user_rating }}</span></p>
+                        </div>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Movie Information Column -->
+        <div class="col-md-8">
+            <h1 class="mb-2">{{ movie.title }}</h1>
+            
+            <!-- Movie Metadata -->
+            <div class="d-flex flex-wrap align-items-center mb-3 movie-metadata">
+                {% if movie.release_year %}
+                <span class="me-3"><i class="bi bi-calendar-date"></i> {{ movie.release_year }}</span>
+                {% endif %}
+                
+                {% if movie.runtime %}
+                <span class="me-3"><i class="bi bi-clock"></i> {{ movie.runtime }} min</span>
+                {% endif %}
+                
+                <span class="me-3">
+                    <i class="bi bi-star-fill text-warning"></i> {{ movie.vote_average|round(1) }}
+                    <small class="text-muted">({{ movie.vote_count }} votes)</small>
+                </span>
+            </div>
+            
+            <!-- Genres -->
+            <div class="mb-4">
+                {% if movie.genres_list %}
+                    {% for genre in movie.genres_list %}
+                    <span class="badge bg-secondary me-1">{{ genre }}</span>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <!-- Tagline -->
+            {% if movie.tagline %}
+            <p class="lead fst-italic">{{ movie.tagline }}</p>
+            {% endif %}
+            
+            <!-- Overview -->
+            <h5>Overview</h5>
+            <p class="movie-overview mb-4">{{ movie.overview }}</p>
+            
+            <!-- Cast & Crew -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h5><i class="bi bi-people"></i> Cast</h5>
+                    {% if movie.cast_list %}
+                    <ul class="list-group">
+                        {% for actor in movie.cast_list[:5] %}
+                        <li class="list-group-item bg-transparent">{{ actor }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p>No cast information available</p>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <h5><i class="bi bi-megaphone"></i> Director</h5>
+                    {% if movie.director %}
+                    <p>{{ movie.director }}</p>
+                    {% else %}
+                    <p>No director information available</p>
+                    {% endif %}
+                    
+                    <h5 class="mt-3"><i class="bi bi-currency-dollar"></i> Budget & Revenue</h5>
+                    <p>
+                        Budget: ${{ '{:,}'.format(movie.budget) if movie.budget else 'N/A' }}<br>
+                        Revenue: ${{ '{:,}'.format(movie.revenue) if movie.revenue else 'N/A' }}
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Get Recommendations Button -->
+            <div class="mt-4">
+                <a href="{{ url_for('recommendations', movie_id=movie.id, type='content') }}" class="btn btn-primary">
+                    <i class="bi bi-magic"></i> Find Similar Movies
+                </a>
+                
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('recommendations', type='hybrid', movie_id=movie.id) }}" class="btn btn-outline-primary ms-2">
+                    <i class="bi bi-lightbulb"></i> Personalized Recommendations
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Similar Movies Section -->
+    <section class="mt-5">
+        <h2 class="mb-4">Similar Movies You Might Like</h2>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-6 g-4">
+            {% for movie in similar_movies %}
+            <div class="col">
+                <div class="card h-100 movie-card">
+                    {% if movie.poster_path %}
+                    <img src="https://image.tmdb.org/t/p/w500{{ movie.poster_path }}" class="card-img-top movie-poster" alt="{{ movie.title }}">
+                    {% else %}
+                    <div class="card-img-top movie-poster bg-secondary d-flex align-items-center justify-content-center">
+                        <i class="bi bi-film" style="font-size: 2rem;"></i>
+                    </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title movie-title">{{ movie.title }}</h5>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="rating">
+                                <i class="bi bi-star-fill"></i> {{ movie.vote_average|round(1) }}
+                            </div>
+                            <small class="text-muted">{{ movie.release_year }}</small>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <a href="{{ url_for('movie_details', movie_id=movie.id) }}" class="btn btn-sm btn-outline-primary w-100">Details</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const stars = document.querySelectorAll('.rating-stars .star');
+        const ratingInput = document.querySelector('input[name="rating"]');
+        
+        // Set initial star state based on existing rating
+        const currentRating = parseFloat(ratingInput.value) || 0;
+        updateStars(currentRating);
+        
+        // Add click event for each star
+        stars.forEach(star => {
+            // Handle hover effects
+            star.addEventListener('mouseenter', function() {
+                const rating = parseFloat(this.getAttribute('data-rating'));
+                updateStarsHover(rating);
+            });
+            
+            // Handle click to set rating
+            star.addEventListener('click', function() {
+                const rating = parseFloat(this.getAttribute('data-rating'));
+                ratingInput.value = rating;
+                updateStars(rating);
+            });
+        });
+        
+        // Handle mouseleave for the whole container
+        document.querySelector('.rating-stars').addEventListener('mouseleave', function() {
+            const currentRating = parseFloat(ratingInput.value) || 0;
+            updateStars(currentRating);
+        });
+        
+        // Update stars display for hover effect
+        function updateStarsHover(rating) {
+            stars.forEach(star => {
+                const starRating = parseFloat(star.getAttribute('data-rating'));
+                if (starRating <= rating) {
+                    star.classList.remove('bi-star');
+                    star.classList.add('bi-star-fill');
+                } else {
+                    star.classList.remove('bi-star-fill');
+                    star.classList.add('bi-star');
+                }
+            });
+        }
+        
+        // Update stars display for selected rating
+        function updateStars(rating) {
+            stars.forEach(star => {
+                const starRating = parseFloat(star.getAttribute('data-rating'));
+                if (starRating <= rating) {
+                    star.classList.remove('bi-star');
+                    star.classList.add('bi-star-fill');
+                } else {
+                    star.classList.remove('bi-star-fill');
+                    star.classList.add('bi-star');
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

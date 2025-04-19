@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Search Movies - Movie Recommender{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1><i class="bi bi-search"></i> Movie Search</h1>
+    
+    <!-- Search Form -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-8">
+            <form method="POST" action="{{ url_for('search') }}" class="mb-4">
+                {{ form.hidden_tag() }}
+                <div class="input-group">
+                    {{ form.query(class="form-control form-control-lg", placeholder="Search for movies by title, genre, actor, director...", value=query) }}
+                    <button class="btn btn-primary" type="submit">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Search Results -->
+    {% if query %}
+    <h2 class="mb-4">Results for "{{ query }}"</h2>
+    
+    {% if results %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+        {% for movie in results %}
+        <div class="col">
+            <div class="card h-100 movie-card">
+                {% if movie.poster_path %}
+                <img src="https://image.tmdb.org/t/p/w500{{ movie.poster_path }}" class="card-img-top movie-poster" alt="{{ movie.title }}">
+                {% else %}
+                <div class="card-img-top movie-poster bg-secondary d-flex align-items-center justify-content-center">
+                    <i class="bi bi-film" style="font-size: 3rem;"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title movie-title">{{ movie.title }}</h5>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="rating">
+                            <i class="bi bi-star-fill"></i> {{ movie.vote_average|round(1) }}
+                        </div>
+                        <small class="text-muted">{{ movie.release_date[:4] if movie.release_date else 'N/A' }}</small>
+                    </div>
+                    <div class="genre-tags">
+                        {% if movie.genres_list %}
+                            {% for genre in movie.genres_list[:3] %}
+                            <span class="badge bg-secondary me-1">{{ genre }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ url_for('movie_details', movie_id=movie.id) }}" class="btn btn-sm btn-outline-primary w-100">View Details</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> No movies found matching "{{ query }}". Try another search term!
+    </div>
+    {% endif %}
+    {% else %}
+    <!-- Search Tips -->
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary">
+                    <h5 class="mb-0"><i class="bi bi-lightbulb"></i> Search Tips</h5>
+                </div>
+                <div class="card-body">
+                    <p>You can search for movies by:</p>
+                    <ul>
+                        <li>Movie title (e.g., "Avatar", "The Dark Knight")</li>
+                        <li>Genre (e.g., "Action", "Comedy", "Drama")</li>
+                    </ul>
+                    <p>Try popular genres:</p>
+                    <div class="mb-3">
+                        <a href="{{ url_for('search', query='Action') }}" class="btn btn-sm btn-outline-primary me-2 mb-2">Action</a>
+                        <a href="{{ url_for('search', query='Adventure') }}" class="btn btn-sm btn-outline-primary me-2 mb-2">Adventure</a>
+                        <a href="{{ url_for('search', query='Comedy') }}" class="btn btn-sm btn-outline-primary me-2 mb-2">Comedy</a>
+                        <a href="{{ url_for('search', query='Drama') }}" class="btn btn-sm btn-outline-primary me-2 mb-2">Drama</a>
+                        <a href="{{ url_for('search', query='Horror') }}" class="btn btn-sm btn-outline-primary me-2 mb-2">Horror</a>
+                        <a href="{{ url_for('search', query='Sci-Fi') }}" class="btn btn-sm btn-outline-primary me-2 mb-2">Sci-Fi</a>
+                        <a href="{{ url_for('search', query='Animation') }}" class="btn btn-sm btn-outline-primary me-2 mb-2">Animation</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

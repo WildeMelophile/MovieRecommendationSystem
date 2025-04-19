@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Movie Recommendations - Movie Recommender{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1><i class="bi bi-magic"></i> Movie Recommendations</h1>
+    
+    <!-- Recommendation Types Tabs -->
+    <ul class="nav nav-pills mb-4">
+        <li class="nav-item">
+            <a class="nav-link {% if recommendation_type == 'hybrid' %}active{% endif %}" 
+               href="{{ url_for('recommendations', type='hybrid', movie_id=movie.id if movie else None) }}">
+                <i class="bi bi-stars"></i> Hybrid
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if recommendation_type == 'content' %}active{% endif %}"
+               href="{{ url_for('recommendations', type='content', movie_id=movie.id if movie else None) }}">
+                <i class="bi bi-film"></i> Content-Based
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if recommendation_type == 'collaborative' %}active{% endif %}" 
+               href="{{ url_for('recommendations', type='collaborative') }}">
+                <i class="bi bi-people"></i> Collaborative
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if recommendation_type == 'social' %}active{% endif %}" 
+               href="{{ url_for('recommendations', type='social') }}">
+                <i class="bi bi-share"></i> Social
+            </a>
+        </li>
+    </ul>
+    
+    <!-- Explanation of current recommendation type -->
+    <div class="card mb-4">
+        <div class="card-body">
+            {% if recommendation_type == 'hybrid' %}
+            <h5><i class="bi bi-stars"></i> Hybrid Recommendations</h5>
+            <p>Combines content-based, collaborative, and social recommendations to provide the most personalized suggestions based on your preferences, ratings, and friend activity.</p>
+            {% elif recommendation_type == 'content' %}
+            <h5><i class="bi bi-film"></i> Content-Based Recommendations</h5>
+            <p>Suggests movies similar to ones you already like, based on movie features like genres, actors, directors, and plot.</p>
+            {% if movie %}
+            <p>Currently showing movies similar to: <strong>{{ movie.title }}</strong></p>
+            {% endif %}
+            {% elif recommendation_type == 'collaborative' %}
+            <h5><i class="bi bi-people"></i> Collaborative Filtering Recommendations</h5>
+            <p>Recommends movies based on the preferences of users with similar tastes as you.</p>
+            {% elif recommendation_type == 'social' %}
+            <h5><i class="bi bi-share"></i> Social Recommendations</h5>
+            <p>Shows movies that your friends have rated highly but you haven't seen yet.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Recommendations Results -->
+    {% if recommended_movies %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+        {% for movie in recommended_movies %}
+        <div class="col">
+            <div class="card h-100 movie-card">
+                {% if movie.poster_path %}
+                <img src="https://image.tmdb.org/t/p/w500{{ movie.poster_path }}" class="card-img-top movie-poster" alt="{{ movie.title }}">
+                {% else %}
+                <div class="card-img-top movie-poster bg-secondary d-flex align-items-center justify-content-center">
+                    <i class="bi bi-film" style="font-size: 3rem;"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title movie-title">{{ movie.title }}</h5>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="rating">
+                            <i class="bi bi-star-fill"></i> {{ movie.vote_average|round(1) }}
+                        </div>
+                        <small class="text-muted">{{ movie.release_date[:4] if movie.release_date else 'N/A' }}</small>
+                    </div>
+                    <div class="genre-tags">
+                        {% if movie.genres_list %}
+                            {% for genre in movie.genres_list[:3] %}
+                            <span class="badge bg-secondary me-1">{{ genre }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-footer d-flex justify-content-between">
+                    <a href="{{ url_for('movie_details', movie_id=movie.id) }}" class="btn btn-sm btn-outline-primary flex-grow-1 me-1">View Details</a>
+                    <a href="{{ url_for('recommendations', type='content', movie_id=movie.id) }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-shuffle"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> 
+        {% if recommendation_type == 'content' %}
+        Please select a movie first to get content-based recommendations.
+        {% elif recommendation_type == 'collaborative' %}
+        No collaborative recommendations available. Try rating more movies to improve your recommendations.
+        {% elif recommendation_type == 'social' %}
+        No social recommendations available. Add friends or have your friends rate more movies.
+        {% else %}
+        No recommendations available. Try selecting a different recommendation type.
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    <!-- Content-Based Selection (for content-based recommendations) -->
+    {% if recommendation_type == 'content' and not movie %}
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary">
+                    <h5 class="mb-0">Select a Movie for Content-Based Recommendations</h5>
+                </div>
+                <div class="card-body">
+                    <p>Choose one of these popular movies to see similar recommendations:</p>
+                    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+                        <!-- Display top 6 popular movies -->
+                        {% for movie in popular_movies[:6] if popular_movies %}
+                        <div class="col">
+                            <div class="card h-100">
+                                {% if movie.poster_path %}
+                                <img src="https://image.tmdb.org/t/p/w500{{ movie.poster_path }}" class="card-img-top" alt="{{ movie.title }}" style="height: 150px; object-fit: cover;">
+                                {% else %}
+                                <div class="bg-secondary d-flex align-items-center justify-content-center" style="height: 150px;">
+                                    <i class="bi bi-film" style="font-size: 2rem;"></i>
+                                </div>
+                                {% endif %}
+                                <div class="card-body p-2 text-center">
+                                    <h6 class="card-title mb-0">{{ movie.title }}</h6>
+                                </div>
+                                <div class="card-footer p-2">
+                                    <a href="{{ url_for('recommendations', type='content', movie_id=movie.id) }}" class="btn btn-sm btn-outline-primary w-100">Select</a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

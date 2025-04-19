@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Movie Recommender - Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4">Discover Your Next Favorite Movie</h1>
+        <p class="lead">Get personalized movie recommendations based on your taste and friends' preferences</p>
+        
+        <!-- Search Form -->
+        <div class="search-bar my-4">
+            <form method="GET" action="{{ url_for('search') }}">
+                <div class="input-group">
+                    <input type="text" name="query" class="form-control" placeholder="Search for movies by title or genre...">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Call to Action -->
+        {% if not current_user.is_authenticated %}
+        <div class="my-4">
+            <a href="{{ url_for('login') }}" class="btn btn-primary me-2">Login</a>
+            <a href="{{ url_for('register') }}" class="btn btn-outline-light">Register</a>
+        </div>
+        {% else %}
+        <div class="my-4">
+            <a href="{{ url_for('recommendations') }}" class="btn btn-primary">Get Personalized Recommendations</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Popular Movies Section -->
+<section class="container mb-5">
+    <h2 class="mb-4"><i class="bi bi-star-fill text-warning"></i> Popular Movies</h2>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+        {% for movie in popular_movies %}
+        <div class="col">
+            <div class="card h-100 movie-card">
+                {% if movie.poster_path %}
+                <img src="https://image.tmdb.org/t/p/w500{{ movie.poster_path }}" class="card-img-top movie-poster" alt="{{ movie.title }}">
+                {% else %}
+                <div class="card-img-top movie-poster bg-secondary d-flex align-items-center justify-content-center">
+                    <i class="bi bi-film" style="font-size: 3rem;"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title movie-title">{{ movie.title }}</h5>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="rating">
+                            <i class="bi bi-star-fill"></i> {{ movie.vote_average|round(1) }}
+                        </div>
+                        <small class="text-muted">{{ movie.release_year }}</small>
+                    </div>
+                    <div class="genre-tags">
+                        {% if movie.genres_list %}
+                            {% for genre in movie.genres_list[:3] %}
+                            <span class="badge bg-secondary me-1">{{ genre }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ url_for('movie_details', movie_id=movie.id) }}" class="btn btn-sm btn-outline-primary w-100">View Details</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Latest Movies Section -->
+    <h2 class="mt-5 mb-4"><i class="bi bi-calendar-check"></i> Latest Releases</h2>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+        {% for movie in latest_movies %}
+        <div class="col">
+            <div class="card h-100 movie-card">
+                {% if movie.poster_path %}
+                <img src="https://image.tmdb.org/t/p/w500{{ movie.poster_path }}" class="card-img-top movie-poster" alt="{{ movie.title }}">
+                {% else %}
+                <div class="card-img-top movie-poster bg-secondary d-flex align-items-center justify-content-center">
+                    <i class="bi bi-film" style="font-size: 3rem;"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title movie-title">{{ movie.title }}</h5>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="rating">
+                            <i class="bi bi-star-fill"></i> {{ movie.vote_average|round(1) }}
+                        </div>
+                        <small class="text-muted">{{ movie.release_year }}</small>
+                    </div>
+                    <div class="genre-tags">
+                        {% if movie.genres_list %}
+                            {% for genre in movie.genres_list[:3] %}
+                            <span class="badge bg-secondary me-1">{{ genre }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ url_for('movie_details', movie_id=movie.id) }}" class="btn btn-sm btn-outline-primary w-100">View Details</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Top Rated Movies Section -->
+    <h2 class="mt-5 mb-4"><i class="bi bi-award"></i> Top Rated</h2>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+        {% for movie in top_rated %}
+        <div class="col">
+            <div class="card h-100 movie-card">
+                {% if movie.poster_path %}
+                <img src="https://image.tmdb.org/t/p/w500{{ movie.poster_path }}" class="card-img-top movie-poster" alt="{{ movie.title }}">
+                {% else %}
+                <div class="card-img-top movie-poster bg-secondary d-flex align-items-center justify-content-center">
+                    <i class="bi bi-film" style="font-size: 3rem;"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title movie-title">{{ movie.title }}</h5>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="rating">
+                            <i class="bi bi-star-fill"></i> {{ movie.vote_average|round(1) }}
+                        </div>
+                        <small class="text-muted">{{ movie.release_year }}</small>
+                    </div>
+                    <div class="genre-tags">
+                        {% if movie.genres_list %}
+                            {% for genre in movie.genres_list[:3] %}
+                            <span class="badge bg-secondary me-1">{{ genre }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ url_for('movie_details', movie_id=movie.id) }}" class="btn btn-sm btn-outline-primary w-100">View Details</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="container mb-5">
+    <h2 class="text-center mb-4">How It Works</h2>
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        <div class="col">
+            <div class="card h-100 bg-primary bg-opacity-10">
+                <div class="card-body text-center">
+                    <i class="bi bi-film" style="font-size: 2.5rem;"></i>
+                    <h5 class="card-title mt-3">Content-Based Filtering</h5>
+                    <p class="card-text">Recommends movies similar to ones you already like, based on genres, actors, directors, and plot.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 bg-primary bg-opacity-10">
+                <div class="card-body text-center">
+                    <i class="bi bi-people" style="font-size: 2.5rem;"></i>
+                    <h5 class="card-title mt-3">Collaborative Filtering</h5>
+                    <p class="card-text">Suggests movies based on the preferences of users with similar tastes as you.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card h-100 bg-primary bg-opacity-10">
+                <div class="card-body text-center">
+                    <i class="bi bi-share" style="font-size: 2.5rem;"></i>
+                    <h5 class="card-title mt-3">Social Recommendations</h5>
+                    <p class="card-text">Discover movies that your friends have enjoyed but you haven't watched yet.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

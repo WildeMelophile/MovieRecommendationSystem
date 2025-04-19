@@ -1,0 +1,94 @@
+/* Custom CSS to supplement Bootstrap */
+
+/* Styling for movie cards */
+.movie-card {
+    height: 100%;
+    transition: transform 0.3s ease;
+}
+
+.movie-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.movie-poster {
+    height: 300px;
+    object-fit: cover;
+    border-top-left-radius: calc(0.25rem - 1px);
+    border-top-right-radius: calc(0.25rem - 1px);
+}
+
+.movie-title {
+    font-weight: bold;
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Star rating */
+.rating {
+    color: var(--bs-warning);
+    font-size: 0.9rem;
+}
+
+/* Movie details page */
+.movie-detail-poster {
+    max-height: 500px;
+    width: 100%;
+    object-fit: cover;
+}
+
+.movie-metadata {
+    font-size: 0.9rem;
+}
+
+.movie-overview {
+    text-align: justify;
+}
+
+/* User profile */
+.profile-header {
+    background-color: rgba(0, 0, 0, 0.1);
+    padding: 1.5rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.profile-rating {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Rating stars */
+.rating-stars .bi-star-fill, 
+.rating-stars .bi-star {
+    color: var(--bs-warning);
+    cursor: pointer;
+}
+
+/* Hero section */
+.hero-section {
+    background: linear-gradient(to bottom, var(--bs-dark), var(--bs-primary));
+    padding: 4rem 0;
+    margin-bottom: 2rem;
+    color: white;
+}
+
+/* Search bar */
+.search-bar {
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+/* Error pages */
+.error-container {
+    text-align: center;
+    padding: 5rem 1rem;
+}
+
+.error-code {
+    font-size: 8rem;
+    font-weight: bold;
+    color: var(--bs-primary);
+}
